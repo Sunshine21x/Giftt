@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>A Special Surprise for Mommy ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    body {
+      background: #050f06;
+      color: #fdf7e9;
+      font-family: 'Outfit', sans-serif;
+      overflow: hidden;
+      margin: 0;
+    }
+
+    /* 3D Glass Effect */
+    .mommy-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 2px solid rgba(212, 175, 55, 0.3);
+      border-radius: 3rem;
+      box-shadow: 0 0 50px rgba(212, 175, 55, 0.2), inset 0 0 20px rgba(255,255,255,0.05);
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+
+    .shimmer-text {
+      background: linear-gradient(90deg, #d4af37, #fff, #d4af37);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 3s linear infinite;
+      font-family: 'Mountains of Christmas', cursive;
+      filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.5));
+    }
+
+    @keyframes shimmer { to { background-position: 200% center; } }
+
+    #secret-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0a2e12 0%, #040d06 100%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .input-field {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid #d4af37;
+      color: white;
+      padding: 15px;
+      border-radius: 15px;
+      text-align: center;
+      font-size: 1.2rem;
+      transition: all 0.3s;
+    }
+
+    .input-field:focus { box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+
+    /* Snow particles */
+    #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  </style>
+</head>
+<body>
+
+  <audio id="xmas-music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2023/11/08/audio_9f4dd47b73.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="secret-overlay">
+    <div class="text-center p-10 mommy-card mx-4 max-w-sm">
+      <div class="text-5xl mb-4">🔐</div>
+      <h2 class="text-2xl mb-6 font-semibold">Mommy, ek secret code daalo!</h2>
+      <input type="text" id="secret-input" class="input-field mb-6 w-full uppercase" placeholder="KUCH LIKHO...">
+      <button onclick="checkSecret()" class="bg-amber-600 hover:bg-amber-500 text-white px-10 py-4 rounded-full font-bold transition-all w-full shadow-lg">
+        Unlock Your Gift 🎁
+      </button>
+      <p id="error-msg" class="text-red-400 mt-4 text-sm hidden italic">Arey Mommy, code sahi nahi hai! Try again. ❤️</p>
+    </div>
+  </div>
+
+  <main id="main-content" class="opacity-0 invisible fixed inset-0 flex items-center justify-center z-10">
+    <canvas id="snow-canvas"></canvas>
+    
+    <div class="mommy-card p-12 text-center relative z-20 max-w-lg mx-4">
+      <div class="text-8xl mb-6 drop-shadow-2xl">🎅</div>
+      <h1 class="text-6xl md:text-8xl mb-8 shimmer-text">
+        Merry Christmas <br> Mommy
+      </h1>
+      <p class="text-xl text-amber-100 font-light italic mb-8">
+        "You are the star on our tree and the heart in our home."
+      </p>
+      <div class="flex justify-center gap-4">
+        <span class="text-4xl animate-pulse">🎄</span>
+        <span class="text-4xl animate-bounce">🎁</span>
+        <span class="text-4xl animate-pulse">✨</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function checkSecret() {
+      const input = document.getElementById('secret-input').value.toUpperCase();
+      const overlay = document.getElementById('secret-overlay');
+      const main = document.getElementById('main-content');
+      const error = document.getElementById('error-msg');
+      const music = document.getElementById('xmas-music');
+
+      // Aapne jo code Mommy ko batana hai: "LOVE" ya "MOMMY"
+      if(input === "MOMMY" || input === "LOVE") {
+        music.play();
+        overlay.style.transform = "scale(0.8) translateY(-100vh)";
+        overlay.style.opacity = "0";
+        
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          main.classList.remove('invisible', 'opacity-0');
+          triggerConfetti();
+          initSnow();
+          drawSnow();
+        }, 800);
+      } else {
+        error.classList.remove('hidden');
+        gsap.to("#secret-input", { x: 10, repeat: 5, yoyo: true, duration: 0.05 });
+      }
+    }
+
+    function triggerConfetti() {
+      const end = Date.now() + (5 * 1000);
+      const colors = ['#d4af37', '#ffffff', '#ff0000'];
+
+      (function frame() {
+        confetti({
+          particleCount: 3,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: colors
+        });
+        confetti({
+          particleCount: 3,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: colors
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+
+    // Snow logic (Simplified for speed)
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+
+    function initSnow() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      particles = Array.from({length: 100}, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 4 + 1,
+        s: Math.random() * 2 + 1
+      }));
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0,0,width,height);
+      ctx.fillStyle = "white";
+      ctx.beginPath();
+      particles.forEach(p => {
+        ctx.moveTo(p.x, p.y);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        p.y += p.s;
+        if(p.y > height) p.y = -10;
+      });
+      ctx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+  </script>
+</body>
+</html>
